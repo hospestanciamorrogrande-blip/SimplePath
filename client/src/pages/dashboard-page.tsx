@@ -1,11 +1,11 @@
 import { useState } from "react";
 import Sidebar from "@/components/layout/sidebar";
+import ChatWidget from "@/components/chat/chat-widget";
 import MobileHeader from "@/components/layout/mobile-header";
-import StatsCards from "@/components/dashboard/stats-cards";
-import AnnouncementsSection from "@/components/dashboard/announcements-section";
-import QuickActions from "@/components/dashboard/quick-actions";
-import TodayEvents from "@/components/dashboard/today-events";
-import RecentDocuments from "@/components/dashboard/recent-documents";
+import DashboardView from "@/components/sections/dashboard-view";
+import AnnouncementsSection from "@/components/sections/announcements-section";
+import DocumentsSection from "@/components/sections/documents-section";
+import ChatSection from "@/components/sections/chat-section";
 import CreateAnnouncementModal from "@/components/modals/create-announcement-modal";
 import UploadDocumentModal from "@/components/modals/upload-document-modal";
 import CreateEventModal from "@/components/modals/create-event-modal";
@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("dashboard");
   const [announcementModalOpen, setAnnouncementModalOpen] = useState(false);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [eventModalOpen, setEventModalOpen] = useState(false);
@@ -40,7 +41,12 @@ export default function DashboardPage() {
         />
       )}
 
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar 
+        isOpen={sidebarOpen} 
+        onClose={() => setSidebarOpen(false)}
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+      />
 
       <div className="lg:ml-64 transition-all duration-300">
         <MobileHeader onMenuClick={() => setSidebarOpen(true)} />
@@ -53,51 +59,65 @@ export default function DashboardPage() {
                 <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
                   Bem-vindo, <span data-testid="text-username">{user?.name || "Usuário"}!</span>
                 </h1>
-                <p className="text-gray-600">
-                  Hoje é <span data-testid="text-date">{today}</span>
+                <p className="text-gray-600" data-testid="text-date">
+                  {today}
                 </p>
               </div>
-              <div className="mt-4 lg:mt-0 flex flex-wrap gap-2">
-                {(user?.role === "admin" || user?.role === "diretor") && (
-                  <button 
-                    onClick={() => setAnnouncementModalOpen(true)}
-                    className="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
-                    data-testid="button-new-announcement"
-                  >
-                    <i className="fas fa-plus mr-2"></i>
-                    Novo Comunicado
-                  </button>
-                )}
-                <button 
-                  onClick={() => setUploadModalOpen(true)}
-                  className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-50 transition-colors"
-                  data-testid="button-upload-document"
-                >
-                  <i className="fas fa-upload mr-2"></i>
-                  Upload Documento
-                </button>
-              </div>
             </div>
 
-            <StatsCards />
-          </div>
-
-          {/* Main Content Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
-              <AnnouncementsSection />
-            </div>
-
-            <div className="space-y-8">
-              <QuickActions 
-                onUploadClick={() => setUploadModalOpen(true)}
-                onSearchClick={() => setSearchModalOpen(true)}
-                onEventClick={() => setEventModalOpen(true)}
-                onProfileClick={() => setProfileModalOpen(true)}
+            {/* Content based on active section */}
+            {activeSection === "dashboard" && (
+              <DashboardView
+                onCreateAnnouncement={() => setAnnouncementModalOpen(true)}
+                onUploadDocument={() => setUploadModalOpen(true)}
+                onCreateEvent={() => setEventModalOpen(true)}
+                onSearch={() => setSearchModalOpen(true)}
+                onProfile={() => setProfileModalOpen(true)}
               />
-              <TodayEvents />
-              <RecentDocuments />
-            </div>
+            )}
+
+            {activeSection === "announcements" && (
+              <div className="space-y-6">
+                <AnnouncementsSection onCreateClick={() => setAnnouncementModalOpen(true)} />
+              </div>
+            )}
+
+            {activeSection === "documents" && (
+              <div className="space-y-6">
+                <DocumentsSection onUploadClick={() => setUploadModalOpen(true)} />
+              </div>
+            )}
+
+            {activeSection === "chat" && (
+              <ChatSection />
+            )}
+
+            {activeSection === "events" && (
+              <div className="space-y-6">
+                <div className="text-center py-12">
+                  <h2 className="text-xl font-semibold text-gray-700 mb-2">Calendário de Eventos</h2>
+                  <p className="text-gray-500">Funcionalidade em desenvolvimento...</p>
+                </div>
+              </div>
+            )}
+
+            {activeSection === "reports" && (
+              <div className="space-y-6">
+                <div className="text-center py-12">
+                  <h2 className="text-xl font-semibold text-gray-700 mb-2">Relatórios e Analytics</h2>
+                  <p className="text-gray-500">Funcionalidade em desenvolvimento...</p>
+                </div>
+              </div>
+            )}
+
+            {activeSection === "users" && (
+              <div className="space-y-6">
+                <div className="text-center py-12">
+                  <h2 className="text-xl font-semibold text-gray-700 mb-2">Gerenciamento de Usuários</h2>
+                  <p className="text-gray-500">Funcionalidade em desenvolvimento...</p>
+                </div>
+              </div>
+            )}
           </div>
         </main>
       </div>
@@ -123,6 +143,9 @@ export default function DashboardPage() {
         open={profileModalOpen} 
         onOpenChange={setProfileModalOpen} 
       />
+
+      {/* Chat Widget */}
+      <ChatWidget />
     </div>
   );
 }

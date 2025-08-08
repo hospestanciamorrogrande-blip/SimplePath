@@ -1,35 +1,45 @@
 import { useAuth } from "@/hooks/use-auth";
-import { Building, Home, Megaphone, Folder, Calendar, Users, LogOut } from "lucide-react";
+import { Building, Home, Megaphone, Folder, Calendar, Users, LogOut, MessageCircle, Settings, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  activeSection: string;
+  onSectionChange: (section: string) => void;
 }
 
-export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ isOpen, onClose, activeSection, onSectionChange }: SidebarProps) {
   const { user, logoutMutation } = useAuth();
+  const [location, setLocation] = useLocation();
 
   const handleLogout = () => {
     logoutMutation.mutate();
   };
 
   const menuItems = [
-    { icon: Home, label: "Dashboard", href: "#dashboard", active: true, badge: null },
-    { icon: Megaphone, label: "Comunicados", href: "#comunicados", active: false, badge: "3" },
-    { icon: Folder, label: "Documentos", href: "#documentos", active: false, badge: null },
-    { icon: Calendar, label: "Agenda", href: "#calendario", active: false, badge: null },
+    { icon: Home, label: "Dashboard", section: "dashboard", badge: null },
+    { icon: Megaphone, label: "Comunicados", section: "announcements", badge: "3" },
+    { icon: Folder, label: "Documentos", section: "documents", badge: null },
+    { icon: Calendar, label: "Agenda", section: "events", badge: null },
+    { icon: MessageCircle, label: "Chat", section: "chat", badge: "5" },
+    { icon: BarChart3, label: "Relatórios", section: "reports", badge: null },
   ];
 
-  if (user?.role === "admin") {
+  if (user?.role === "admin" || user?.role === "diretor") {
     menuItems.push({
       icon: Users,
       label: "Usuários",
-      href: "#usuarios",
-      active: false,
-      badge: "Admin"
+      section: "users",
+      badge: user?.role === "admin" ? "Admin" : "Dir"
     });
   }
+
+  const handleMenuClick = (section: string) => {
+    onSectionChange(section);
+    onClose(); // Fechar sidebar no mobile após clicar
+  };
 
   return (
     <aside 
@@ -58,31 +68,34 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <ul className="space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
+            const isActive = activeSection === item.section;
             return (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className={`flex items-center space-x-3 p-3 rounded-lg font-medium transition-colors ${
-                    item.active
-                      ? "bg-primary text-white"
-                      : "text-gray-700 hover:bg-gray-100"
+              <li key={item.section}>
+                <button
+                  onClick={() => handleMenuClick(item.section)}
+                  className={`w-full flex items-center space-x-3 p-3 rounded-lg font-medium transition-all duration-200 ${
+                    isActive
+                      ? "bg-primary text-white shadow-md"
+                      : "text-gray-700 hover:bg-gray-100 hover:scale-105"
                   }`}
-                  data-testid={`link-${item.label.toLowerCase()}`}
+                  data-testid={`button-${item.label.toLowerCase()}`}
                 >
                   <Icon className="w-5 h-5" />
                   <span>{item.label}</span>
                   {item.badge && (
                     <span 
-                      className={`ml-auto text-xs px-2 py-1 rounded-full ${
-                        item.badge === "Admin" 
+                      className={`ml-auto text-xs px-2 py-1 rounded-full font-semibold ${
+                        item.badge === "Admin" || item.badge === "Dir"
                           ? "bg-gray-200 text-gray-600"
-                          : "bg-success text-white"
+                          : isActive
+                          ? "bg-blue-600 text-white"
+                          : "bg-blue-500 text-white"
                       }`}
                     >
                       {item.badge}
                     </span>
                   )}
-                </a>
+                </button>
               </li>
             );
           })}

@@ -1,4 +1,4 @@
-import { users, announcements, documents, events, type User, type InsertUser, type Announcement, type InsertAnnouncement, type Document, type InsertDocument, type Event, type InsertEvent } from "@shared/schema";
+import { users, announcements, documents, events, chatMessages, chatRooms, chatRoomMembers, type User, type InsertUser, type Announcement, type InsertAnnouncement, type Document, type InsertDocument, type Event, type InsertEvent, type ChatMessage, type InsertChatMessage, type ChatRoom, type InsertChatRoom } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, lt } from "drizzle-orm";
 import session from "express-session";
@@ -21,6 +21,11 @@ export interface IStorage {
   getEvents(date?: Date): Promise<Event[]>;
   getTodayEvents(): Promise<Event[]>;
   createEvent(event: InsertEvent, createdById: string): Promise<Event>;
+  
+  getChatMessages(limit?: number): Promise<(ChatMessage & { sender: User })[]>;
+  sendChatMessage(message: InsertChatMessage, senderId: string): Promise<ChatMessage>;
+  getChatRooms(): Promise<ChatRoom[]>;
+  createChatRoom(room: InsertChatRoom, createdById: string): Promise<ChatRoom>;
   
   sessionStore: any;
 }
@@ -117,6 +122,52 @@ export class DatabaseStorage implements IStorage {
       .values({ ...event, createdById })
       .returning();
     return newEvent;
+  }
+
+  async getChatMessages(limit: number = 50): Promise<(ChatMessage & { sender: User })[]> {
+    const messages = await db
+      .select({
+        id: chatMessages.id,
+        content: chatMessages.content,
+        senderId: chatMessages.senderId,
+        isRead: chatMessages.isRead,
+        createdAt: chatMessages.createdAt,
+        sender: {
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          role: users.role,
+          username: users.username,
+          password: users.password,
+          createdAt: users.createdAt,
+        }
+      })
+      .from(chatMessages)
+      .innerJoin(users, eq(chatMessages.senderId, users.id))
+      .orderBy(desc(chatMessages.createdAt))
+      .limit(limit);
+    
+    return messages.reverse(); // Para mostrar mais recentes por último
+  }
+
+  async sendChatMessage(message: InsertChatMessage, senderId: string): Promise<ChatMessage> {
+    const [newMessage] = await db
+      .insert(chatMessages)
+      .values({ ...message, senderId })
+      .returning();
+    return newMessage;
+  }
+
+  async getChatRooms(): Promise<ChatRoom[]> {
+    return await db.select().from(chatRooms).orderBy(desc(chatRooms.createdAt));
+  }
+
+  async createChatRoom(room: InsertChatRoom, createdById: string): Promise<ChatRoom> {
+    const [newRoom] = await db
+      .insert(chatRooms)
+      .values({ ...room, createdById })
+      .returning();
+    return newRoom;
   }
 }
 
