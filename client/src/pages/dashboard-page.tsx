@@ -6,10 +6,20 @@ import AnnouncementsSection from "@/components/dashboard/announcements-section";
 import QuickActions from "@/components/dashboard/quick-actions";
 import TodayEvents from "@/components/dashboard/today-events";
 import RecentDocuments from "@/components/dashboard/recent-documents";
+import CreateAnnouncementModal from "@/components/modals/create-announcement-modal";
+import UploadDocumentModal from "@/components/modals/upload-document-modal";
+import CreateEventModal from "@/components/modals/create-event-modal";
+import SearchModal from "@/components/modals/search-modal";
+import ProfileModal from "@/components/modals/profile-modal";
 import { useAuth } from "@/hooks/use-auth";
 
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [announcementModalOpen, setAnnouncementModalOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [eventModalOpen, setEventModalOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const { user } = useAuth();
 
   const today = new Date().toLocaleDateString("pt-BR", {
@@ -50,6 +60,7 @@ export default function DashboardPage() {
               <div className="mt-4 lg:mt-0 flex flex-wrap gap-2">
                 {(user?.role === "admin" || user?.role === "diretor") && (
                   <button 
+                    onClick={() => setAnnouncementModalOpen(true)}
                     className="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
                     data-testid="button-new-announcement"
                   >
@@ -58,6 +69,7 @@ export default function DashboardPage() {
                   </button>
                 )}
                 <button 
+                  onClick={() => setUploadModalOpen(true)}
                   className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-50 transition-colors"
                   data-testid="button-upload-document"
                 >
@@ -77,13 +89,40 @@ export default function DashboardPage() {
             </div>
 
             <div className="space-y-8">
-              <QuickActions />
+              <QuickActions 
+                onUploadClick={() => setUploadModalOpen(true)}
+                onSearchClick={() => setSearchModalOpen(true)}
+                onEventClick={() => setEventModalOpen(true)}
+                onProfileClick={() => setProfileModalOpen(true)}
+              />
               <TodayEvents />
               <RecentDocuments />
             </div>
           </div>
         </main>
       </div>
+
+      {/* Modals */}
+      <CreateAnnouncementModal 
+        open={announcementModalOpen} 
+        onOpenChange={setAnnouncementModalOpen} 
+      />
+      <UploadDocumentModal 
+        open={uploadModalOpen} 
+        onOpenChange={setUploadModalOpen} 
+      />
+      <CreateEventModal 
+        open={eventModalOpen} 
+        onOpenChange={setEventModalOpen} 
+      />
+      <SearchModal 
+        open={searchModalOpen} 
+        onOpenChange={setSearchModalOpen} 
+      />
+      <ProfileModal 
+        open={profileModalOpen} 
+        onOpenChange={setProfileModalOpen} 
+      />
     </div>
   );
 }

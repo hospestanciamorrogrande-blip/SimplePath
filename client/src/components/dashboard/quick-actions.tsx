@@ -1,12 +1,24 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Upload, Search, CalendarPlus, UserCog } from "lucide-react";
 
-export default function QuickActions() {
+interface QuickActionsProps {
+  onUploadClick: () => void;
+  onSearchClick: () => void;
+  onEventClick: () => void;
+  onProfileClick: () => void;
+}
+
+export default function QuickActions({ 
+  onUploadClick, 
+  onSearchClick, 
+  onEventClick, 
+  onProfileClick 
+}: QuickActionsProps) {
   const actions = [
-    { icon: Upload, label: "Upload", testId: "action-upload" },
-    { icon: Search, label: "Buscar", testId: "action-search" },
-    { icon: CalendarPlus, label: "Evento", testId: "action-event" },
-    { icon: UserCog, label: "Perfil", testId: "action-profile" },
+    { icon: Upload, label: "Upload", testId: "action-upload", onClick: onUploadClick },
+    { icon: Search, label: "Buscar", testId: "action-search", onClick: onSearchClick },
+    { icon: CalendarPlus, label: "Evento", testId: "action-event", onClick: onEventClick },
+    { icon: UserCog, label: "Perfil", testId: "action-profile", onClick: onProfileClick },
   ];
 
   return (
@@ -21,6 +33,7 @@ export default function QuickActions() {
             return (
               <button
                 key={action.label}
+                onClick={action.onClick}
                 className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                 data-testid={action.testId}
               >
