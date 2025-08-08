@@ -73,14 +73,14 @@ export default function AnnouncementsSection() {
       </CardHeader>
 
       <CardContent className="p-6">
-        {!announcements || announcements.length === 0 ? (
+        {!announcements || (announcements as any[]).length === 0 ? (
           <div className="text-center py-8">
             <Megaphone className="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <p className="text-gray-500">Nenhum comunicado encontrado</p>
           </div>
         ) : (
           <div className="space-y-4">
-            {announcements.slice(0, 3).map((announcement: any) => {
+            {(announcements as any[]).slice(0, 3).map((announcement: any) => {
               const Icon = getAnnouncementIcon(announcement.priority);
               return (
                 <div

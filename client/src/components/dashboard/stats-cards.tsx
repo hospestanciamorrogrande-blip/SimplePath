@@ -10,7 +10,7 @@ export default function StatsCards() {
   const cards = [
     {
       title: "Comunicados Novos",
-      value: stats?.newAnnouncements || 0,
+      value: (stats as any)?.newAnnouncements || 0,
       icon: Megaphone,
       color: "bg-blue-100 text-primary",
       change: "+2 hoje",
@@ -18,7 +18,7 @@ export default function StatsCards() {
     },
     {
       title: "Documentos",
-      value: stats?.documents || 0,
+      value: (stats as any)?.documents || 0,
       icon: FileText,
       color: "bg-green-100 text-success",
       change: "5 adicionados",
@@ -26,7 +26,7 @@ export default function StatsCards() {
     },
     {
       title: "Eventos Hoje",
-      value: stats?.todayEvents || 0,
+      value: (stats as any)?.todayEvents || 0,
       icon: Calendar,
       color: "bg-orange-100 text-warning",
       change: "Reunião às 14:00",
@@ -34,7 +34,7 @@ export default function StatsCards() {
     },
     {
       title: "Usuários Online",
-      value: stats?.onlineUsers || 0,
+      value: (stats as any)?.onlineUsers || 0,
       icon: Users,
       color: "bg-purple-100 text-purple-600",
       change: "Todos conectados",

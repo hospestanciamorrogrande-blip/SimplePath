@@ -22,11 +22,11 @@ export interface IStorage {
   getTodayEvents(): Promise<Event[]>;
   createEvent(event: InsertEvent, createdById: string): Promise<Event>;
   
-  sessionStore: session.SessionStore;
+  sessionStore: any;
 }
 
 export class DatabaseStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any;
 
   constructor() {
     this.sessionStore = new PostgresSessionStore({ 

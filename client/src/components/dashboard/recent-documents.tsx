@@ -59,14 +59,14 @@ export default function RecentDocuments() {
         </div>
       </CardHeader>
       <CardContent className="p-6">
-        {!documents || documents.length === 0 ? (
+        {!documents || (documents as any[]).length === 0 ? (
           <div className="text-center py-8">
             <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <p className="text-gray-500">Nenhum documento encontrado</p>
           </div>
         ) : (
           <div className="space-y-3">
-            {documents.slice(0, 3).map((document: any) => {
+            {(documents as any[]).slice(0, 3).map((document: any) => {
               const Icon = getFileIcon(document.mimetype);
               return (
                 <div

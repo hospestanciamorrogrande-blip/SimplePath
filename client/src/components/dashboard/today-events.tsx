@@ -34,14 +34,14 @@ export default function TodayEvents() {
         <h2 className="text-lg font-semibold text-gray-900">Agenda de Hoje</h2>
       </CardHeader>
       <CardContent className="p-6">
-        {!events || events.length === 0 ? (
+        {!events || (events as any[]).length === 0 ? (
           <div className="text-center py-8">
             <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <p className="text-gray-500">Nenhum evento hoje</p>
           </div>
         ) : (
           <div className="space-y-4">
-            {events.map((event: any, index: number) => {
+            {(events as any[]).map((event: any, index: number) => {
               const colors = [
                 "bg-blue-50 border-l-primary",
                 "bg-orange-50 border-l-warning", 
